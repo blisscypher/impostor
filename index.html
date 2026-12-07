@@ -57,10 +57,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
 .colA{display:flex;flex-direction:column;min-height:0;flex:1}
 .colB{display:flex;flex-direction:column;min-height:0;flex:none}
 @media (max-height:520px) and (min-width:560px){
-  .mid.top{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .mid.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
   .colA{min-height:0}
   .colB{min-height:0;overflow:hidden}
-  .colB .label:first-child{margin-top:4px}
+  .colB .label{margin:8px 2px 5px;font-size:11px}
+  .colB .label:first-child{margin-top:2px}
+  .colB .modebtn{padding:6px 2px}
+  .colB .modebtn svg{width:16px;height:16px}
+  .colB .modebtn span{font-size:11px}
+  .colB .ddbtn{padding:8px 10px}
+  .colB .ddval{font-size:13px}
+  .colB .ddhint{display:none}
+  .colB .impseg{padding:4px}
+  .colB .imp{padding:6px 0;font-size:14px}
+  .foot .hint{display:none}
 }
 .flexlist{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
 .flexlist::-webkit-scrollbar{display:none}
