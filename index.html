@@ -54,6 +54,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
 /* conteúdo central */
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:6px 2px}
 .mid.top{justify-content:flex-start}
+.colA{display:flex;flex-direction:column;min-height:0;flex:1}
+.colB{display:flex;flex-direction:column;min-height:0;flex:none}
+@media (max-height:520px) and (min-width:560px){
+  .mid.top{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .colA{min-height:0}
+  .colB{min-height:0;overflow:hidden}
+  .colB .label:first-child{margin-top:4px}
+}
 .flexlist{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
 .flexlist::-webkit-scrollbar{display:none}
 .foot{padding-top:clamp(8px,1.8dvh,14px);flex:none}
@@ -292,6 +300,7 @@ h1.big .r{color:var(--red)}
       <button class="xbtn" data-x aria-label="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
     <div class="mid top">
+      <div class="colA">
       <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5M16.5 5.2a3.4 3.4 0 0 1 0 5.9M17.8 15.3c1.7.6 2.8 2 3.2 4.7"/></svg>Jogadores</div>
       <div class="addrow">
         <input id="nameInput" type="text" placeholder="Nome do jogador" maxlength="20" autocomplete="off">
@@ -301,6 +310,8 @@ h1.big .r{color:var(--red)}
         <div class="plist" id="plist"></div>
         <div class="pcount" id="pcount"></div>
       </div>
+      </div>
+      <div class="colB">
 
       <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="3.2"/></svg>Modo de jogo</div>
       <div class="modes" id="modes">
@@ -329,6 +340,7 @@ h1.big .r{color:var(--red)}
 
       <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 21v-1.5C4 16 7.6 14 12 14s8 2 8 5.5V21"/><circle cx="12" cy="8" r="3.6"/><path d="M9.5 8h.01M14.5 8h.01" stroke-width="3"/></svg>Quantidade de impostores</div>
       <div class="impseg" id="impseg"></div>
+      </div>
     </div>
     <div class="foot">
       <button class="btn" id="readyBtn" disabled>PRONTO<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>

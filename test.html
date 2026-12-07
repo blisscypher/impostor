@@ -41,6 +41,8 @@ async function testSize(w,h){
   check('home8: input visivel', vis($('nameInput'), vh, vw));
   check('home8: sem rolagem de pagina', doc.documentElement.scrollHeight <= vh+2);
   check('home8: 8 jogadores listados', doc.querySelectorAll('#plist .prow').length===8);
+  check('home8: sem sobreposicao impostores/PRONTO', rect($('impseg')).b <= rect($('readyBtn')).t + 2, 'impB='+rect($('impseg')).b+' btnT='+rect($('readyBtn')).t);
+  check('home8: lista de jogadores visivel', vis(doc.querySelector('#plist .prow'), vh, vw), JSON.stringify(rect(doc.querySelector('#plist .prow'))));
   // dropdown abre
   $('ddExclBtn').click();
   await sleep(450);
@@ -84,7 +86,7 @@ async function testSize(w,h){
   check('vote: modal acusacao visivel', vis(doc.querySelector('#accuseModal .modal'), vh, vw));
   $('accuseYes').click();
   await sleep(2200);
-  check('vote: impostor 1 marcado', doc.querySelectorAll('#vlist .vrow')[st.impostors[0]].textContent.includes('ERA IMPOSTOR'));
+  check('vote: impostor 1 marcado', doc.querySelectorAll('#vlist .vrow')[st.impostors[0]].textContent.toUpperCase().includes('ERA IMPOSTOR'));
   doc.querySelectorAll('#vlist .vrow')[st.impostors[1]].click();
   await sleep(150);
   $('accuseYes').click();
