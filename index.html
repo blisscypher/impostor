@@ -209,7 +209,7 @@ h1.big .r{color:var(--red)}
 .sword{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,7.6vw,36px);line-height:1.15;max-width:300px}
 .scat{color:var(--mut);font-size:15px;font-weight:600}
 .scat b{color:var(--txt)}
-.simp{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(25px,7.2vw,33px);color:var(--red);line-height:1.2}
+.simp{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(26px,7.6vw,36px);line-height:1.15;max-width:300px}
 .shint{color:var(--mut);font-size:15px;font-weight:600}
 .shint b{color:var(--txt)}
 .srelease{color:var(--mut2);font-size:12px;margin-top:10px;letter-spacing:.08em}
@@ -671,7 +671,7 @@ function renderReveal(){
   const box = $('secretBox'); box.innerHTML='';
   const isImp = match.impostors.includes(i);
   if(isImp){
-    let h = '<div class="simp">Você é o impostor!</div>';
+    let h = '<div class="slabel">Seu papel</div><div class="simp">Você é o impostor!</div>';
     if(prefs.mode!=='semcategoria') h += '<div class="shint">Pista: <b>'+esc(match.cat)+'</b></div>';
     h += '<div class="srelease">Solte para esconder</div>';
     box.innerHTML = h;
