@@ -439,7 +439,7 @@ function shuffleIdx(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ co
 
 let toastT=null;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2400); }
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); const m=$(id).querySelector('.mid'); if(m) m.scrollTop=0; }
+function show(id){ const t=$('toast'); t.classList.remove('on'); clearTimeout(toastT); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); const m=$(id).querySelector('.mid'); if(m) m.scrollTop=0; }
 
 /* ---------- home ---------- */
 function maxImp(){ const n = players.length; return Math.max(1, n>=6 ? Math.floor(n/2) : Math.floor((n-1)/2)); }
