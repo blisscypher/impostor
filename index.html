@@ -630,7 +630,7 @@ function resolveAccusation(){
   const {imp, ino} = aliveCounts();
   saveAll();
   if(isImp && imp===0){ match.phase='chance'; saveAll(); renderChance(); show('scr-chance'); return; }
-  if(!isImp && ino<=imp){ match.phase='final'; match.winner='impostors'; saveAll(); renderFinal(); show('scr-final'); return; }
+  if(!isImp && ino<imp){ match.phase='final'; match.winner='impostors'; saveAll(); renderFinal(); show('scr-final'); return; }
   renderVote();
   if(isImp) toast(players[i]+' era impostor! Restam '+imp+(imp===1?' impostor':' impostores'));
   else toast(players[i]+' não era o impostor');
