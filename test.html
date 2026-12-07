@@ -1,0 +1,80 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:monospace}iframe{border:1px solid #999;display:block;margin:8px 0}</style></head><body>
+<pre id="out">RUNNING</pre>
+<script>
+const SIZES = [[360,640],[390,844],[412,915],[320,568],[844,390],[768,1024]];
+const results = [];
+function log(s){ results.push(s); }
+function rect(el){ const r = el.getBoundingClientRect(); return {t:Math.round(r.top), b:Math.round(r.bottom), l:Math.round(r.left), r:Math.round(r.right)}; }
+function vis(el, vh, vw){ const r = rect(el); return r.t >= -2 && r.b <= vh+2 && r.l >= -2 && r.r <= vw+2; }
+async function testSize(w,h){
+  const tag = w+'x'+h;
+  const fr = document.createElement('iframe');
+  fr.width=w; fr.height=h; fr.src='index.html';
+  document.body.appendChild(fr);
+  await new Promise(res=>{ fr.onload=res; });
+  const win = fr.contentWindow, doc = fr.contentDocument;
+  try{ await doc.fonts.ready; }catch(e){}
+  await new Promise(r=>setTimeout(r,300));
+  const vh = win.innerHeight, vw = win.innerWidth;
+  const $ = id => doc.getElementById(id);
+  function check(name, cond, extra){ log(tag+' | '+name+' | '+(cond?'PASS':'FAIL')+(extra?' | '+extra:'')); }
+  // HOME vazio
+  check('home: sem rolagem de pagina', doc.documentElement.scrollHeight <= vh+2, 'scrollH='+doc.documentElement.scrollHeight+' vh='+vh);
+  check('home: input visivel', vis($('nameInput'), vh, vw), JSON.stringify(rect($('nameInput'))));
+  check('home: modos visiveis', vis(doc.querySelector('.modes'), vh, vw));
+  check('home: dropdown visivel', vis($('ddExclBtn'), vh, vw), JSON.stringify(rect($('ddExclBtn'))));
+  check('home: impostores visivel', vis($('impseg'), vh, vw), JSON.stringify(rect($('impseg'))));
+  check('home: PRONTO visivel', vis($('readyBtn'), vh, vw), JSON.stringify(rect($('readyBtn'))));
+  // adiciona 8 jogadores
+  const names=['Ana','Bruno','Carla','Diego','Elisa','Fabio','Gabi','Heitor'];
+  for(const n of names){ $('nameInput').value=n; $('addBtn').click(); }
+  await new Promise(r=>setTimeout(r,150));
+  check('home8: PRONTO visivel', vis($('readyBtn'), vh, vw));
+  check('home8: impostores visivel', vis($('impseg'), vh, vw));
+  check('home8: dropdown visivel', vis($('ddExclBtn'), vh, vw));
+  check('home8: input visivel', vis($('nameInput'), vh, vw));
+  check('home8: sem rolagem de pagina', doc.documentElement.scrollHeight <= vh+2);
+  // dropdown abre
+  $('ddExclBtn').click();
+  await new Promise(r=>setTimeout(r,200));
+  check('sheet: aberta e dentro da tela', $('sheetOv').classList.contains('on') && vis(doc.querySelector('.sheet'), vh, vw), JSON.stringify(rect(doc.querySelector('.sheet'))));
+  check('sheet: 9 linhas', doc.querySelectorAll('#sheetList .srow').length===9);
+  doc.querySelectorAll('#sheetList .srow')[6].click(); // exclui Animais
+  await new Promise(r=>setTimeout(r,100));
+  check('sheet: exclusao refletida', $('ddExclVal').textContent.includes('8 de 9'), $('ddExclVal').textContent);
+  $('sheetDone').click();
+  // inicia partida (2 impostores)
+  doc.querySelectorAll('#impseg .imp')[1].click();
+  $('readyBtn').click();
+  await new Promise(r=>setTimeout(r,200));
+  check('reveal: cartao visivel', vis($('rcard'), vh, vw), JSON.stringify(rect($('rcard'))));
+  check('reveal: PROXIMO visivel', vis($('nextBtn'), vh, vw));
+  check('reveal: nome visivel', vis($('passName'), vh, vw));
+  // revela todos via funcoes do jogo
+  for(let i=0;i<8;i++){ win.match.seen[i]=true; }
+  win.match.phase='vote'; win.renderVote(); win.show('scr-vote');
+  await new Promise(r=>setTimeout(r,150));
+  check('vote: titulo visivel', vis(doc.querySelector('#voteMid h1'), vh, vw));
+  check('vote: aliveInfo visivel', vis($('aliveInfo'), vh, vw), JSON.stringify(rect($('aliveInfo'))));
+  check('vote: sem rolagem de pagina', doc.documentElement.scrollHeight <= vh+2);
+  check('vote: 8 linhas', doc.querySelectorAll('#vlist .vrow').length===8);
+  // chance
+  win.match.phase='chance'; win.renderChance(); win.show('scr-chance');
+  await new Promise(r=>setTimeout(r,120));
+  check('chance: botoes visiveis', vis($('missBtn'), vh, vw) && vis($('hitBtn'), vh, vw));
+  check('chance: titulo visivel', vis($('chanceTitle'), vh, vw));
+  // final
+  win.match.winner='innocents'; win.match.phase='final'; win.renderFinal(); win.show('scr-final');
+  await new Promise(r=>setTimeout(r,120));
+  check('final: botoes visiveis', vis($('againBtn'), vh, vw) && vis($('changeBtn'), vh, vw), JSON.stringify(rect($('changeBtn'))));
+  check('final: resumo visivel', vis($('sumcard'), vh, vw));
+  check('final: sem rolagem de pagina', doc.documentElement.scrollHeight <= vh+2);
+  fr.remove();
+}
+(async()=>{
+  for(const [w,h] of SIZES){ try{ await testSize(w,h); }catch(e){ log(w+'x'+h+' | ERRO | '+e.message); } }
+  const fails = results.filter(r=>r.includes('FAIL')||r.includes('ERRO')).length;
+  document.getElementById('out').textContent = 'DONE fails='+fails+'\n'+results.join('\n');
+  document.title='DONE';
+})();
+</script></body></html>
