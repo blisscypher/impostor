@@ -442,7 +442,7 @@ function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); const m=$(id).querySelector('.mid'); if(m) m.scrollTop=0; }
 
 /* ---------- home ---------- */
-function maxImp(){ return Math.max(1, Math.floor((players.length-1)/2)); }
+function maxImp(){ const n = players.length; return Math.max(1, n>=6 ? Math.floor(n/2) : Math.floor((n-1)/2)); }
 function renderPlayers(){
   const list = $('plist'); list.innerHTML='';
   if(!players.length){ list.innerHTML = '<div class="empty">Nenhum jogador ainda. Adicione pelo menos 3 para começar.</div>'; }
@@ -616,7 +616,9 @@ function renderVote(){
     list.appendChild(b);
   });
   const {imp, ino} = aliveCounts();
-  $('aliveInfo').textContent = 'Vivos: '+(imp+ino)+' jogadores · Impostores restantes: '+imp;
+  $('aliveInfo').innerHTML = (ino===imp && imp>1)
+    ? '<span style="color:#ff8090">Empate '+ino+' × '+imp+'! Se errarem a próxima acusação, os impostores vencem.</span>'
+    : 'Vivos: '+(imp+ino)+' jogadores · Impostores restantes: '+imp;
 }
 $('accuseNo').onclick = ()=> $('accuseModal').classList.remove('on');
 $('accuseYes').onclick = ()=>{
@@ -630,7 +632,7 @@ function resolveAccusation(){
   const {imp, ino} = aliveCounts();
   saveAll();
   if(isImp && imp===0){ match.phase='chance'; saveAll(); renderChance(); show('scr-chance'); return; }
-  if(!isImp && ino<imp){ match.phase='final'; match.winner='impostors'; saveAll(); renderFinal(); show('scr-final'); return; }
+  if(!isImp && (ino<imp || (ino===1 && imp===1))){ match.phase='final'; match.winner='impostors'; saveAll(); renderFinal(); show('scr-final'); return; }
   renderVote();
   if(isImp) toast(players[i]+' era impostor! Restam '+imp+(imp===1?' impostor':' impostores'));
   else toast(players[i]+' não era o impostor');
