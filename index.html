@@ -737,7 +737,7 @@ function renderVote(){
   });
   const {imp, ino} = aliveCounts();
   $('aliveInfo').innerHTML = (ino===imp && imp>1)
-    ? '<span style="color:#ff8090">Empate '+ino+' × '+imp+'! Se errarem a próxima acusação, os impostores vencem.</span>'
+    ? '<span style="color:#ff8090">Empate '+ino+' × '+imp+'! Se errarem a próxima acusação, os impostores terão a chance de vencer acertando a palavra.</span>'
     : 'Vivos: '+(imp+ino)+' jogadores · Impostores restantes: '+imp;
 }
 $('accuseNo').onclick = ()=> $('accuseModal').classList.remove('on');
@@ -751,8 +751,8 @@ function resolveAccusation(){
   match.eliminated[i] = isImp ? 'imp' : 'ino';
   const {imp, ino} = aliveCounts();
   saveAll();
-  if(isImp && imp===0){ match.phase='chance'; saveAll(); renderChance(); show('scr-chance'); return; }
-  if(!isImp && (ino<imp || (ino===1 && imp===1))){ match.phase='final'; match.winner='impostors'; saveAll(); renderFinal(); show('scr-final'); return; }
+  if(isImp && imp===0){ match.phase='chance'; match.chanceReason='caught'; saveAll(); renderChance(); show('scr-chance'); return; }
+  if(!isImp && (ino<imp || (ino===1 && imp===1))){ match.phase='chance'; match.chanceReason='survived'; saveAll(); renderChance(); show('scr-chance'); return; }
   renderVote();
   if(isImp) toast(players[i]+' era impostor! Restam '+imp+(imp===1?' impostor':' impostores'));
   else toast(players[i]+' não era o impostor');
@@ -760,13 +760,22 @@ function resolveAccusation(){
 
 /* ---------- chance ---------- */
 function renderChance(){
-  const names = match.impostors.map(i=>players[i]);
+  const survived = match.chanceReason==='survived';
+  const aliveImps = match.impostors.filter(i=>!match.eliminated[i]);
+  const names = (survived ? aliveImps : match.impostors).map(i=>players[i]);
   const plural = names.length>1;
-  $('chanceTitle').innerHTML = plural ? 'VOCÊS DESCOBRIRAM OS <span class="r">IMPOSTORES!</span>' : 'VOCÊS DESCOBRIRAM O <span class="r">IMPOSTOR!</span>';
+  if(survived){
+    $('chanceTitle').innerHTML = plural ? 'OS <span class="r">IMPOSTORES</span> SOBREVIVERAM!' : 'O <span class="r">IMPOSTOR</span> SOBREVIVEU!';
+    $('chanceText').textContent = plural
+      ? 'Sobrou só eles e 1 jogador vivo. Mas eles só vencem se acertarem a palavra secreta em voz alta. Se errarem, os inocentes vencem.'
+      : 'Sobrou só '+names[0]+' e 1 jogador vivo. Mas ele só vence se acertar a palavra secreta em voz alta. Se errar, os inocentes vencem.';
+  } else {
+    $('chanceTitle').innerHTML = plural ? 'VOCÊS DESCOBRIRAM OS <span class="r">IMPOSTORES!</span>' : 'VOCÊS DESCOBRIRAM O <span class="r">IMPOSTOR!</span>';
+    $('chanceText').textContent = plural
+      ? 'Mas eles ainda têm uma última chance: se acertarem a palavra secreta em voz alta, viram o jogo e vencem.'
+      : names[0]+' ainda tem uma última chance: se acertar a palavra secreta em voz alta, vira o jogo e vence.';
+  }
   $('chanceName').textContent = names.join(', ');
-  $('chanceText').textContent = plural
-    ? 'Mas eles ainda têm uma última chance: se acertarem a palavra secreta em voz alta, viram o jogo e vencem.'
-    : names[0]+' ainda tem uma última chance: se acertar a palavra secreta em voz alta, vira o jogo e vence.';
 }
 $('missBtn').onclick = ()=>{ match.winner='innocents'; match.phase='final'; saveAll(); renderFinal(); show('scr-final'); };
 $('hitBtn').onclick = ()=>{ match.winner='impostors'; match.phase='final'; saveAll(); renderFinal(); show('scr-final'); };
@@ -778,10 +787,13 @@ function renderFinal(){
   const inoWin = match.winner==='innocents';
   $('finalIcon').className = 'bigicon' + (inoWin?' green':'');
   $('finalIcon').innerHTML = inoWin ? TROPHY_SVG : MASK_SVG;
+  const survived = match.chanceReason==='survived';
   $('finalTitle').innerHTML = inoWin
-    ? (plural ? 'VOCÊS DESCOBRIRAM OS <span class="r">IMPOSTORES!</span>' : 'VOCÊS DESCOBRIRAM O <span class="r">IMPOSTOR!</span>')
+    ? (survived ? 'OS <span class="r">INOCENTES</span> VENCERAM!' : (plural ? 'VOCÊS DESCOBRIRAM OS <span class="r">IMPOSTORES!</span>' : 'VOCÊS DESCOBRIRAM O <span class="r">IMPOSTOR!</span>'))
     : (plural ? 'OS <span class="r">IMPOSTORES</span> VENCERAM!' : 'O <span class="r">IMPOSTOR</span> VENCEU!');
-  $('finalSub').textContent = inoWin ? 'A verdade venceu desta vez.' : 'A mentira passou despercebida...';
+  $('finalSub').textContent = inoWin
+    ? (survived ? 'O impostor sobreviveu, mas errou a palavra secreta.' : 'A verdade venceu desta vez.')
+    : 'Ele acertou a palavra secreta.';
   let h = '<div class="sumrow"><span class="k">'+(plural?'Impostores':'Impostor')+'</span><span class="v red">'+esc(names.join(', '))+'</span></div>';
   h += '<div class="sumrow"><span class="k">Palavra secreta</span><span class="v">'+esc(match.word)+'</span></div>';
   if(prefs.mode!=='semcategoria') h += '<div class="sumrow"><span class="k">Categoria</span><span class="v">'+esc(match.cat)+'</span></div>';
